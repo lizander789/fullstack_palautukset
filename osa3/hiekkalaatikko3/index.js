@@ -1,7 +1,6 @@
 //const http = require('http') //noden palvelin
 const express = require('express')
 const app = express()
-const cors = require('cors')
 const requestLogger = (request, response, next) => {
     console.log('Method:', request.method)
     console.log('Path:  ', request.path)
@@ -12,7 +11,6 @@ const requestLogger = (request, response, next) => {
 
 app.use(express.static('dist'))
 app.use(express.json())
-app.use(cors())
 app.use(requestLogger)
 
 let notes = [
