@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 
+const api_key = import.meta.env.VITE_WEATHER_KEY
+// muuttujassa api_key on nyt käynnistyksessä annettu API-avaimen arvo
 
 const PrintLanguages = (props) => {
   return (
@@ -16,8 +18,33 @@ const PrintLanguages = (props) => {
 }
 
 const ShowWeather = (props) => {
+  const [weatherInfo, setWeatherInfo] = useState(null)
 
+  useEffect(() => {
+    console.log('fetching weather for ', props.capitalName[0])
+    axios
+      .get(`https://api.openweathermap.org/data/2.5/weather?lat=${props.capitalInfo.latlng[0]}&lon=${props.capitalInfo.latlng[1]}&appid=${api_key}&units=metric`)
+      .then(response => {
+        setWeatherInfo(response.data)
+      })
+  }
+    , [])
+
+
+  if (weatherInfo === null) {
+    return (
+      <p>Fetching weather, please wait...</p>
+    )
+  }
+  return (
+    <div>
+      <p>Temperature {weatherInfo.main.temp} Celsius</p>
+      <img src={`https://openweathermap.org/payload/api/media/file/${weatherInfo.weather[0].icon}.png`} />
+      <p>Wind {weatherInfo.wind.speed} m/s</p>
+    </div>
+  )
 }
+
 
 const CreateCountyPage = (props) => {
   return (
@@ -29,7 +56,7 @@ const CreateCountyPage = (props) => {
       <PrintLanguages languages={props.country.languages} />
       <img src={props.country.flags.png} />
       <h2>Weather in {props.country.capital}</h2>
-      <ShowWeather capital={props.country.capital} />
+      <ShowWeather capitalInfo={props.country.capitalInfo} capitalName={props.country.capital} />
     </div>
   )
 
