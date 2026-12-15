@@ -12,9 +12,7 @@ const requestLogger = (request, response, next) => {
     next()
 }
 
-/* const password = process.argv[2]
-const url = `mongodb+srv://fso3cjne:${password}@fullstack.o9jakxo.mongodb.net/notesApp`
- */
+
 app.use(express.static('dist'))
 app.use(express.json())
 app.use(requestLogger)

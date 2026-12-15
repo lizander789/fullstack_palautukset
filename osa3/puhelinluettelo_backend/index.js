@@ -1,5 +1,7 @@
+require('dotenv').config()
 const express = require('express')
 const app = express()
+const Person = require('./models/person')
 const morgan = require('morgan')
 
 morgan.token('bodyInfo', function getContent(request) {
@@ -11,7 +13,7 @@ app.use(express.static('dist'))
 app.use(express.json())
 app.use(morgan(':method :url :response-time :bodyInfo'))
 
-let persons = [
+/* let persons = [
     {
         id: "1",
         name: "Arto Hellas",
@@ -32,15 +34,15 @@ let persons = [
         name: "Mary Poppendieck",
         number: "39-23-6423122",
     }
-]
+] */
 
-//testikommenntti
+
 
 app.get('/', (request, response) => {           //juuren get tapahtumankasittelija
     response.send('<h1>Hello World!</h1>')
 })
 
-app.get('/info', (request, response) => {
+/* app.get('/info', (request, response) => {
     const time = new Date()
     const numPeople = persons.length
 
@@ -48,13 +50,16 @@ app.get('/info', (request, response) => {
         time,
         console.log(time.toLocaleString('fi-FI'))
     )
-})
+}) */
+
 
 app.get('/api/persons', (request, response) => {
-    response.json(persons)
+    Person.find({}).then(persons => {
+        response.json(persons)
+    })
 })
 
-app.get('/api/persons/:id', (request, response) => {
+/* app.get('/api/persons/:id', (request, response) => {
     const id = request.params.id
     const person = persons.find(person => person.id === id)
     if (person) {
@@ -63,26 +68,28 @@ app.get('/api/persons/:id', (request, response) => {
     } else {
         response.status(404).end() //statuskoodi ja vastaus ilman dataa
     }
-})
+}) */
 
-app.delete('/api/persons/:id', (request, response) => {
+
+
+/* app.delete('/api/persons/:id', (request, response) => {
     const id = request.params.id
     console.log('deleting person no', id)
     persons = persons.filter(person => person.id !== id)
 
     response.status(204).end()
 })
+ */
 
-
-const generateId = () => {
+/* const generateId = () => {
     const newID = (Math.random() * (9999999999 - 5) + 5)
     console.log('creating person no', newID)
     return (
         String(newID)
     )
-}
+} */
 
-app.post('/api/persons', (request, response) => {
+/* app.post('/api/persons', (request, response) => {
     const body = request.body
 
     if (!body.name) {
@@ -114,9 +121,34 @@ app.post('/api/persons', (request, response) => {
     persons = persons.concat(newPerson)
 
     response.json(newPerson)
+}) */
+
+app.post('/api/persons', (request, response) => {
+    const body = request.body
+
+    if (!body.name) {
+        return response.status(400).json({  //muista return, jos koodin suorittamisen keskeyttaminen tarkeaa
+            error: 'name missing'
+        })
+    }
+
+    if (!body.number) {
+        return response.status(400).json({
+            error: 'number missing'
+        })
+    }
+
+    const person = new Person({
+        name: body.name,
+        number: body.number,
+    })
+
+    person.save().then(savedPerson => {
+        response.json(savedPerson)
+    })
 })
 
-const PORT = process.env.PORT || 3001 //portin kuuntelu
+const PORT = process.env.PORT //portin kuuntelu
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })
