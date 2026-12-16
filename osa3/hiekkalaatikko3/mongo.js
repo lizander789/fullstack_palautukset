@@ -1,8 +1,8 @@
 const mongoose = require('mongoose')
 
 if (process.argv.length < 3) {
-    console.log('give password as argument')
-    process.exit(1)
+  console.log('give password as argument')
+  process.exit(1)
 }
 
 const password = process.argv[2]
@@ -13,15 +13,15 @@ mongoose.set('strictQuery', false)
 mongoose.connect(url, { family: 4 })
 
 const noteSchema = new mongoose.Schema({ //miten talletetaan
-    content: String,
-    important: Boolean,
+  content: String,
+  important: Boolean,
 })
 
 const Note = mongoose.model('Note', noteSchema) //konstruktorifunktio: yksikkomuodon nimi, skeema
 
 const note = new Note({
-    content: 'HTML is easy',
-    important: true,
+  content: 'HTML is easy',
+  important: true,
 })
 
 /* Note.find({}).then(result => {
@@ -36,7 +36,7 @@ const note = new Note({
 }) */
 
 note.save().then(result => {  //tallentaminen + then tapahtumankasittelija
-    console.log('note saved!')
-    mongoose.connection.close() // muista sulkea yhteys!
+  console.log('note saved!')
+  mongoose.connection.close() // muista sulkea yhteys!
 })
 
