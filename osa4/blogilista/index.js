@@ -1,4 +1,5 @@
 require('dotenv').config()
+const { info, error } = require('./utils/logger')
 const express = require('express')
 const mongoose = require('mongoose')
 
@@ -34,5 +35,5 @@ app.post('/api/blogs', (request, response) => {
 
 const PORT = process.env.PORT //portin kuuntelu
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`)
+    info(`Server running on port ${PORT}`)
 })
