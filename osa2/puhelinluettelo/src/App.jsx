@@ -118,6 +118,15 @@ const AddContact = (props) => {
             props.setErrorMessage(null)
           }, 5000)
         })
+        .catch(error => {
+          console.log(error)
+          props.setError2Message(
+            error.response.data.error
+          )
+          setTimeout(() => {
+            props.setError2Message(null)
+          }, 5000)
+        })
   }
 
   return (
