@@ -174,6 +174,81 @@ describe('posting blogs', () => {
 
 })
 
+describe('deleting blogs', () => {
+    test('deletes blog specified by id'), async () => {
+        const blogToDelete = {
+            _id: "5a422ba71b54a676234d17fb",
+            title: "TDD harms architecture",
+            author: "Robert C. Martin",
+            url: "http://blog.cleancoder.com/uncle-bob/2017/03/03/TDD-Harms-Architecture.html",
+            likes: 0,
+            __v: 0
+        }
+        await api
+            .delete(`/api/blogs/${blogToDelete._id}`)
+            .expect(204)
+
+        const response = await api.get('/api/blogs')
+
+        const ids = response.map(n => n.id)
+        assert(!ids.includes(blogToDelete._id))
+
+
+        assert.strictEqual(response.body.length, initialBlogs.length - 1)
+    }
+
+    test('returns 400 if id is malformatted', async () => {
+        await api
+            .delete('/api/blogs/123')
+            .expect(400)
+    })
+
+    test('returns 404 if id is not found', async () => {
+        await api
+            .delete('/api/blogs/5a422ba71b54a6a623bd17fb')
+            .expect(404)
+    })
+})
+
+describe('updating blogs', () => {
+    const newLikes = { likes: 5 }
+    test('likes is successful if id is known ', async () => {
+        await api
+            .put('/api/blogs/5a422ba71b54a676234d17fb')
+            .send(newLikes)
+            .expect(200)
+        const response = await api.get('/api/blogs')
+        assert.strictEqual(response.body.some(blog =>
+            blog.id === '5a422ba71b54a676234d17fb' &&
+            blog.likes === 5
+        ),
+            true)
+
+    })
+    test('returns 400 if id is malformatted', async () => {
+        await api
+            .put('/api/blogs/123')
+            .send(newLikes)
+            .expect(400)
+    })
+
+    test('returns 404 if id is not found', async () => {
+        await api
+            .put('/api/blogs/5a422ba71b54a6a623bd17fb')
+            .send(newLikes)
+            .expect(404)
+    })
+
+    test('returns 400 if new likes not specified', async () => {
+        await api
+            .put('/api/blogs/5a422ba71b54a676234d17fb')
+            .send({})
+            .expect(400)
+    })
+
+
+})
+
 after(async () => {
     await mongoose.connection.close() //tama kaikkien testien jalkeen
 })
