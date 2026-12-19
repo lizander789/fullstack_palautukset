@@ -60,13 +60,19 @@ const App = () => {
     window.location.reload()
   }
 
-  const handleAddBlog = () => {
+  const handleAddBlog = (event) => {
+    event.preventDefault()
     const blogToAdd = {
       title: blogTitle,
       author: blogAuthor,
       url: blogUrl
     }
     blogService.create(blogToAdd)
+    setBlogs(blogs.concat(blogToAdd))
+    setErrorMessage(`a new blog ${blogToAdd.title} by ${blogToAdd.author} added`)
+    setTimeout(() => {
+      setErrorMessage(null)
+    }, 5000)
   }
 
 
