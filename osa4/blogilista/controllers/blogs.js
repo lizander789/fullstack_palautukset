@@ -3,6 +3,7 @@ const Blog = require('../models/blog')
 const User = require('../models/user')
 const jwt = require('jsonwebtoken')
 const logger = require('../utils/logger')
+const { userExtractor } = require('../utils/middleware')
 
 /* const getTokenFrom = request => {
     const authorization = request.get('authorization')
@@ -18,11 +19,13 @@ blogsRouter.get('/', async (request, response) => {
 })
 
 blogsRouter.post('/', async (request, response) => {
-    const decodedToken = jwt.verify(request.token, process.env.SECRET)
+    /* const decodedToken = jwt.verify(request.token, process.env.SECRET)
     if (!decodedToken.id) {
         return response.status(401).json({ error: 'token invalid' })
     }
-    const user = await User.findById(decodedToken.id)
+    const user = await User.findById(decodedToken.id) */
+
+    const user = request.user
 
     if (!user) {
         return response.status(400).json({ error: 'userId missing or not valid' })
@@ -58,11 +61,13 @@ blogsRouter.post('/', async (request, response) => {
 
 blogsRouter.delete('/:id', async (request, response) => {
     //kirjautumisen tarkastus
-    const decodedToken = jwt.verify(request.token, process.env.SECRET)
+    /* const decodedToken = jwt.verify(request.token, process.env.SECRET)
     if (!decodedToken.id) {
         return response.status(401).json({ error: 'token invalid' })
     }
-    const user = await User.findById(decodedToken.id)
+    const user = await User.findById(decodedToken.id) */
+
+    const user = request.user
 
     if (!user) {
         return response.status(400).json({ error: 'userId missing or not valid' })
