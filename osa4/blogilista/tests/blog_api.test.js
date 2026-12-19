@@ -4,8 +4,15 @@ const mongoose = require('mongoose')
 const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
+
+const testUser = {
+    username: "test user",
+    name: "LLL",
+    password: "444"
+}
 
 const initialBlogs = [{
     _id: "5a422a851b54a676234d17f7",
@@ -58,7 +65,25 @@ const initialBlogs = [{
 
 beforeEach(async () => {
     await Blog.deleteMany({})
-    await Blog.insertMany(initialBlogs)
+    await User.deleteMany({})
+
+    const userResponse = await api
+        .post('/api/users')
+        .send(testUser)
+
+
+    const loginResponse = await api
+        .post('/api/login')
+        .send(testUser)
+
+    const loginBearer = `Bearer ${loginResponse.body.token}`
+
+    for (const blog of initialBlogs) {
+        await api
+            .post('/api/blogs')
+            .set('Authorization', loginBearer)
+            .send(blog)
+    }
 
 })
 
@@ -89,8 +114,15 @@ describe('the blogs returned via get', () => {
 
 })
 
-describe('posting blogs', () => {
+describe('posting blogs', async () => {
+
     test('adds a valid blog to the list', async () => {
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
         const newBlog = {
             title: "test blog",
             author: "AAA",
@@ -99,6 +131,7 @@ describe('posting blogs', () => {
         }
         await api
             .post('/api/blogs')
+            .set('Authorization', loginBearer)
             .send(newBlog)
             .expect(201)
             .expect('Content-Type', /application\/json/)
@@ -112,6 +145,13 @@ describe('posting blogs', () => {
     })
 
     test('replaces likes with 0 if not defined', async () => {
+
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
         const noLikesBlog = {
             title: "test blog",
             author: "AAA",
@@ -121,6 +161,7 @@ describe('posting blogs', () => {
 
         await api
             .post('/api/blogs')
+            .set('Authorization', loginBearer)
             .send(noLikesBlog)
             .expect(201)
             .expect('Content-Type', /application\/json/)
@@ -138,6 +179,12 @@ describe('posting blogs', () => {
     })
 
     test('doesnt add a blog without a title', async () => {
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
         const noTitleBlog = {
             author: "AAA",
             url: "add url here",
@@ -146,6 +193,7 @@ describe('posting blogs', () => {
 
         await api
             .post('/api/blogs')
+            .set('Authorization', loginBearer)
             .send(noTitleBlog)
             .expect(400)
 
@@ -156,6 +204,12 @@ describe('posting blogs', () => {
     })
 
     test('doesnt add a blog without url', async () => {
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
         const noUrlBlog = {
             title: "test blog2",
             author: "BBB",
@@ -163,6 +217,7 @@ describe('posting blogs', () => {
         }
         await api
             .post('/api/blogs')
+            .set('Authorization', loginBearer)
             .send(noUrlBlog)
             .expect(400)
 
@@ -175,37 +230,54 @@ describe('posting blogs', () => {
 })
 
 describe('deleting blogs', () => {
-    test('deletes blog specified by id'), async () => {
-        const blogToDelete = {
-            _id: "5a422ba71b54a676234d17fb",
-            title: "TDD harms architecture",
-            author: "Robert C. Martin",
-            url: "http://blog.cleancoder.com/uncle-bob/2017/03/03/TDD-Harms-Architecture.html",
-            likes: 0,
-            __v: 0
-        }
+    test('deletes blog if logged in', async () => {
+        const storedBlogs = await api.get('/api/blogs')
+        const blogToDelete = storedBlogs.body[0]
+
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
+
         await api
-            .delete(`/api/blogs/${blogToDelete._id}`)
+            .delete(`/api/blogs/${blogToDelete.id}`)
+            .set('Authorization', loginBearer)
             .expect(204)
 
         const response = await api.get('/api/blogs')
 
-        const ids = response.map(n => n.id)
-        assert(!ids.includes(blogToDelete._id))
-
+        const titles = response.body.map(n => n.title)
+        assert(!titles.includes(blogToDelete.title))
 
         assert.strictEqual(response.body.length, initialBlogs.length - 1)
-    }
+    })
 
     test('returns 400 if id is malformatted', async () => {
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
+
         await api
             .delete('/api/blogs/123')
+            .set('Authorization', loginBearer)
             .expect(400)
     })
 
     test('returns 404 if id is not found', async () => {
+        const loginResponse = await api
+            .post('/api/login')
+            .send(testUser)
+
+        const loginBearer = `Bearer ${loginResponse.body.token}`
+
         await api
             .delete('/api/blogs/5a422ba71b54a6a623bd17fb')
+            .set('Authorization', loginBearer)
             .expect(404)
     })
 })

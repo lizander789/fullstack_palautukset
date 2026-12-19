@@ -1,7 +1,7 @@
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
-const User = require('../models/user')
-const jwt = require('jsonwebtoken')
+//const User = require('../models/user')
+//const jwt = require('jsonwebtoken')
 const logger = require('../utils/logger')
 const { userExtractor } = require('../utils/middleware')
 
@@ -76,13 +76,13 @@ blogsRouter.delete('/:id', async (request, response) => {
 
     //omistajuuden tarkistus
     const blog = await Blog.findById(request.params.id)
+    if (!blog) {
+        return response.status(404).end()
+    }
     if (blog.user.toString() === user._id.toString()) {
 
         //peruspoisto
-        const blogToDelete = await Blog.findByIdAndDelete(request.params.id)
-        if (!blogToDelete) {
-            return response.status(404).end()
-        }
+        await Blog.findByIdAndDelete(request.params.id)
         response.status(204).end()
     } else {
         return response.status(401).json({ error: 'unauthorized' }).end()
