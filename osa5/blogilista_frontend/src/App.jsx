@@ -55,7 +55,7 @@ const App = () => {
   }
 
   const handleLogout = () => {
-    console.log("logging out")
+    console.log('logging out')
     window.localStorage.clear()
     window.location.reload()
   }

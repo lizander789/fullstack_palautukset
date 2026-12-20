@@ -1,5 +1,5 @@
-import Togglable from "./Togglable"
-import BlogService from "../services/blogs"
+import Togglable from './Togglable'
+import BlogService from '../services/blogs'
 
 const blogStyle = {
   paddingTop: 10,
@@ -10,7 +10,7 @@ const blogStyle = {
 }
 
 const handleLike = (blogToUpdate, blogs, setBlogs) => {
-  console.log("liked", blogToUpdate.title)
+  console.log('liked', blogToUpdate.title)
   const newBlogData = {
     user: blogToUpdate.user,
     likes: blogToUpdate.likes + 1,
@@ -29,7 +29,7 @@ const handleLike = (blogToUpdate, blogs, setBlogs) => {
 }
 
 const handleDelete = (blogToDelete, blogs, setBlogs) => {
-  if (window.confirm("Remove " + blogToDelete.title + ' by ' + blogToDelete.author + '?')) {
+  if (window.confirm('Remove ' + blogToDelete.title + ' by ' + blogToDelete.author + '?')) {
     console.log('delete', blogToDelete.id)
     BlogService
       .deleteBlog(blogToDelete.id)
