@@ -4,6 +4,7 @@ import Blog from './components/Blog'
 import LoginForm from './components/LoginForm'
 import AddBlogForm from './components/AddBlogForm'
 import blogService from './services/blogs'
+import Togglable from './components/Togglable'
 import './index.css'
 import Notification from './components/Notification'
 
@@ -14,15 +15,14 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
-  const [blogTitle, setBlogTitle] = useState('')
-  const [blogAuthor, setBlogAuthor] = useState('')
-  const [blogUrl, setBlogUrl] = useState('')
+  //const [likesGiven, setLikesGiven] = useState(0)
+
 
   useEffect(() => {  //haetaan blogit
     blogService.getAll().then(blogs =>
       setBlogs(blogs)
     )
-  }, [])
+  }, [blogs])
 
   useEffect(() => {  //haetaan kayttaja
     const loggedUserJSON = window.localStorage.getItem('loggedAppUser')
@@ -60,20 +60,7 @@ const App = () => {
     window.location.reload()
   }
 
-  const handleAddBlog = (event) => {
-    event.preventDefault()
-    const blogToAdd = {
-      title: blogTitle,
-      author: blogAuthor,
-      url: blogUrl
-    }
-    blogService.create(blogToAdd)
-    setBlogs(blogs.concat(blogToAdd))
-    setErrorMessage(`a new blog ${blogToAdd.title} by ${blogToAdd.author} added`)
-    setTimeout(() => {
-      setErrorMessage(null)
-    }, 5000)
-  }
+
 
 
   if (user === null) {
@@ -94,15 +81,19 @@ const App = () => {
       <h2>blogs</h2>
       <p>{user.name} logged in
         <button onClick={handleLogout}>logout</button></p>
-      <AddBlogForm
-        blogTitle={blogTitle} setBlogTitle={setBlogTitle}
-        blogAuthor={blogAuthor} setBlogAuthor={setBlogAuthor}
-        blogUrl={blogUrl} setBlogUrl={setBlogUrl}
-        handleAddBlog={handleAddBlog}
-      />
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
-      )}
+      <Togglable buttonLabel="create new blog" closingButtonLabel="cancel">
+        <AddBlogForm
+          setErrorMessage={setErrorMessage}
+          blogs={blogs}
+          setBlogs={setBlogs}
+        //user={user}
+        />
+      </Togglable>
+      {[...blogs]
+        .sort((a, b) => b.likes - a.likes)
+        .map(blog =>
+          <Blog key={blog.id} blog={blog} /* likesGiven={likesGiven} setLikesGiven={setLikesGiven} */ blogs={blogs} setBlogs={setBlogs} user={user} />
+        )}
     </div>
   )
 }
