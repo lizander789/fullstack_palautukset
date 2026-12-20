@@ -1,5 +1,5 @@
 import Togglable from './Togglable'
-import BlogService from '../services/blogs'
+//import BlogService from '../services/blogs'
 
 const blogStyle = {
   paddingTop: 10,
@@ -9,7 +9,7 @@ const blogStyle = {
   marginBottom: 5
 }
 
-const handleLike = (blogToUpdate, blogs, setBlogs) => {
+/* const handleLike = (blogToUpdate, blogs, setBlogs) => {
   console.log('liked', blogToUpdate.title)
   const newBlogData = {
     user: blogToUpdate.user,
@@ -39,20 +39,20 @@ const handleDelete = (blogToDelete, blogs, setBlogs) => {
   } else {
     console.log('dont delete')
   }
-}
+} */
 
 const Blog = (props) => (
 
 
-  <div style={blogStyle}>
-    {props.blog.title} {props.blog.author}
+  <div style={blogStyle} className='blog'>
+    <p>{props.blog.title} {props.blog.author}</p>
     <Togglable buttonLabel="view" closingButtonLabel="hide">
       <p>{props.blog.url}</p>
-      <p>{props.blog.likes} <button onClick={() => handleLike(props.blog, props.blogs, props.setBlogs)}>like</button></p>
+      <p>{props.blog.likes} <button onClick={() => props.handleLike(props.blog)}>like</button></p>
       <p>{props.blog.user.name}</p>
       {props.blog.user.username === props.user.username && (
         <p>
-          <button onClick={() => handleDelete(props.blog, props.blogs, props.setBlogs)}>
+          <button onClick={() => props.handleDelete(props.blog)}>
             remove
           </button>
         </p>

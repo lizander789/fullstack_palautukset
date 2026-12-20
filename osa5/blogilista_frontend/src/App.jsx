@@ -22,7 +22,7 @@ const App = () => {
     blogService.getAll().then(blogs =>
       setBlogs(blogs)
     )
-  }, [blogs])
+  }, [/* blogs */])
 
   useEffect(() => {  //haetaan kayttaja
     const loggedUserJSON = window.localStorage.getItem('loggedAppUser')
@@ -60,7 +60,53 @@ const App = () => {
     window.location.reload()
   }
 
+  const handleAddBlog = async (event, blogToAdd) => {
+    event.preventDefault()
+    const addedBlog = await blogService.create(blogToAdd)
+    setBlogs(blogs.concat(addedBlog))
+    setErrorMessage(`a new blog ${addedBlog.title} by ${addedBlog.author} added`)
+    setTimeout(() => {
+      setErrorMessage(null)
+    }, 5000)
+  }
 
+  const handleLike = async (blogToUpdate) => {
+    console.log('liked', blogToUpdate.title)
+    const newBlogData = {
+      user: blogToUpdate.user,
+      likes: blogToUpdate.likes + 1,
+      author: blogToUpdate.author,
+      title: blogToUpdate.title,
+      url: blogToUpdate.url
+    }
+    const updatedBlog = await blogService.update(blogToUpdate.id, newBlogData)
+    /* setBlogs(blogs =>
+     blogs.map(blog =>
+       blog.id === blogToUpdate.id
+         ? { ...blog, likes: blog.likes + 1 }
+         : blog
+     )
+   ) */
+    const newBlogs = [...blogs]
+    setBlogs(newBlogs.map(blog =>
+      blog.id === updatedBlog.id
+        ? updatedBlog
+        : blog
+    ))
+  }
+
+  const handleDelete = (blogToDelete) => {
+    if (window.confirm('Remove ' + blogToDelete.title + ' by ' + blogToDelete.author + '?')) {
+      console.log('delete', blogToDelete.id)
+      blogService
+        .deleteBlog(blogToDelete.id)
+        .then(() => {
+          setBlogs([...blogs].filter((p) => p.id !== blogToDelete.id))
+        })
+    } else {
+      console.log('dont delete')
+    }
+  }
 
 
   if (user === null) {
@@ -83,16 +129,14 @@ const App = () => {
         <button onClick={handleLogout}>logout</button></p>
       <Togglable buttonLabel="create new blog" closingButtonLabel="cancel">
         <AddBlogForm
-          setErrorMessage={setErrorMessage}
-          blogs={blogs}
-          setBlogs={setBlogs}
+          handleAddBlog={handleAddBlog}
         //user={user}
         />
       </Togglable>
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map(blog =>
-          <Blog key={blog.id} blog={blog} /* likesGiven={likesGiven} setLikesGiven={setLikesGiven} */ blogs={blogs} setBlogs={setBlogs} user={user} />
+          <Blog key={blog.id} blog={blog} /* likesGiven={likesGiven} setLikesGiven={setLikesGiven} */ handleLike={handleLike} handleDelete={handleDelete} user={user} />
         )}
     </div>
   )

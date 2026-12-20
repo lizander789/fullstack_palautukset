@@ -48,6 +48,7 @@ blogsRouter.post('/', async (request, response) => {
         const savedBlog = await replacementBlog.save()
         user.blogs = user.blogs.concat(savedBlog._id)
         await user.save()
+        await savedBlog.populate('user', { username: 1, name: 1 })
         response.status(201).json(savedBlog)
     }
 
@@ -55,6 +56,7 @@ blogsRouter.post('/', async (request, response) => {
         const savedBlog = await blog.save()
         user.blogs = user.blogs.concat(savedBlog._id)
         await user.save()
+        await savedBlog.populate('user', { username: 1, name: 1 })
         response.status(201).json(savedBlog)
     }
 })
@@ -102,6 +104,7 @@ blogsRouter.put('/:id', async (request, response) => {
     { oldInfo.likes = likes }
 
     const updatedBlog = await oldInfo.save()
+    await updatedBlog.populate('user', { username: 1, name: 1 })
     response.status(200).json(updatedBlog)
 
 })
