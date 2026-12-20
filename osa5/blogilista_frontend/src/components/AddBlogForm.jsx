@@ -6,24 +6,6 @@ const AddBlogForm = (props) => {
     const [blogAuthor, setBlogAuthor] = useState('')
     const [blogUrl, setBlogUrl] = useState('')
 
-    /*  const handleAddBlog = (event) => {
-       event.preventDefault()
-       const blogToAdd = {
-         title: blogTitle,
-         author: blogAuthor,
-         url: blogUrl,
-         //  user: {
-                   // name: name
-               // } 
-       }
-       blogService.create(blogToAdd)
-       props.setBlogs(props.blogs.concat(blogToAdd))
-       props.setErrorMessage(`a new blog ${blogToAdd.title} by ${blogToAdd.author} added`)
-       setTimeout(() => {
-         props.setErrorMessage(null)
-       }, 5000)
-     } */
-
     const onSubmit = (event) => {
         const blogToAdd = {
             title: blogTitle,
@@ -31,7 +13,7 @@ const AddBlogForm = (props) => {
             url: blogUrl,
             //  user: {
             // name: name
-            // } 
+            // }
         }
         props.handleAddBlog(event, blogToAdd)
     }
