@@ -14,7 +14,7 @@ const Blog = (props) => (
         <p>{props.blog.title} {props.blog.author}</p>
         <Togglable buttonLabel="view" closingButtonLabel="hide">
             <p>{props.blog.url}</p>
-            <p>{props.blog.likes} <button onClick={() => props.handleLike(props.blog)}>like</button></p>
+            <p className="likes">{props.blog.likes} <button onClick={() => props.handleLike(props.blog)}>like</button></p>
             <p>{props.blog.user.name}</p>
             {props.blog.user.username === props.user.username && (
                 <p>

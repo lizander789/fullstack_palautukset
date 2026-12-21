@@ -1,5 +1,4 @@
 import { useState } from 'react'
-//import blogService from '../services/blogs'
 
 const AddBlogForm = (props) => {
     const [blogTitle, setBlogTitle] = useState('')
@@ -11,11 +10,11 @@ const AddBlogForm = (props) => {
             title: blogTitle,
             author: blogAuthor,
             url: blogUrl,
-            //  user: {
-            // name: name
-            // }
         }
         props.handleAddBlog(event, blogToAdd)
+        setBlogTitle('')
+        setBlogAuthor('')
+        setBlogUrl('')
     }
 
     return (
