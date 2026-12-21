@@ -10,7 +10,7 @@ const loginAs = (async (page, username, password) => {
 )
 
 const makeABlog = (async (page, title, author, url) =>{
-await page.getByRole('button', { name: 'create new blog' }).click()
+//await page.getByRole('button', { name: 'create new blog' }).click()
     await page.getByLabel('title:').fill(title)
     await page.getByLabel('author:').fill(author)
     await page.getByLabel('url:').fill(url)
