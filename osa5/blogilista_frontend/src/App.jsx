@@ -7,7 +7,9 @@ import blogService from './services/blogs'
 import Togglable from './components/Togglable'
 import './index.css'
 import Notification from './components/Notification'
-
+import {
+    Routes, Route, Link, useNavigate, useMatch
+} from 'react-router-dom'
 
 const App = () => {
     const [blogs, setBlogs] = useState([])
@@ -16,6 +18,9 @@ const App = () => {
     const [user, setUser] = useState(null)
     const [errorMessage, setErrorMessage] = useState(null)
     //const [likesGiven, setLikesGiven] = useState(0)
+
+    const navigate = useNavigate()
+    const match = useMatch('/blogs/:id')
 
     useEffect(() => {  //haetaan blogit
         blogService.getAll().then(blogs =>
@@ -67,6 +72,7 @@ const App = () => {
         setTimeout(() => {
             setErrorMessage(null)
         }, 5000)
+        navigate('/')
     }
 
     const handleLike = async (blogToUpdate) => {
@@ -94,14 +100,22 @@ const App = () => {
                 .deleteBlog(blogToDelete.id)
                 .then(() => {
                     setBlogs([...blogs].filter((p) => p.id !== blogToDelete.id))
+                    navigate('/')
                 })
         } else {
             console.log('dont delete')
         }
     }
 
+    const padding = {
+        padding: 5
+    }
 
-    if (user === null) {
+    const blog = match
+        ? blogs.find(blog => blog.id === match.params.id)
+        : null
+
+    /*  if (user === null) {
         return (
             <div>
                 <Notification message={errorMessage} />
@@ -111,25 +125,65 @@ const App = () => {
                     handleLogin={handleLogin} />
             </div>
         )
-    }
+    } */
 
     return (
         <div>
+            <div>
+                <Link style={padding} to="/">blogs</Link>
+                {user !== null ? <Link style={padding} to="/create">new blog</Link> : null }
+                {user === null ? <Link style={padding} to="/login">login</Link> : <button onClick={handleLogout}>logout</button> }
+            </div>
+
+
             <Notification message={errorMessage} />
-            <h2>blogs</h2>
-            <p>{user.name} logged in
-                <button onClick={handleLogout}>logout</button></p>
-            <Togglable buttonLabel="create new blog" closingButtonLabel="cancel">
-                <AddBlogForm
-                    handleAddBlog={handleAddBlog}
-                //user={user}
-                />
-            </Togglable>
-            {[...blogs]
-                .sort((a, b) => b.likes - a.likes)
-                .map(blog =>
-                    <Blog key={blog.id} blog={blog} /* likesGiven={likesGiven} setLikesGiven={setLikesGiven} */ handleLike={handleLike} handleDelete={handleDelete} user={user} />
-                )}
+            <Routes>
+                <Route path="/blogs/:id" element={
+                    <Blog blog={blog} handleLike={handleLike} handleDelete={handleDelete} user={user} />
+                } />
+                <Route path="/login" element={
+                    <LoginForm
+                        username={username} setUsername={setUsername}
+                        password={password} setPassword={setPassword}
+                        handleLogin={handleLogin} />
+                }/>
+                <Route path='/' element= {
+                    <div>
+                        <h2>blogs</h2>
+                        <ul>
+                            { [...blogs]
+                                .sort((a, b) => b.likes - a.likes)
+                                .map(blog =>
+                                    <li key = {blog.id}><Link to={`/blogs/${blog.id}`}>{blog.title} {blog.author}</Link> </li>
+                                )}
+                        </ul>
+                    </div>}/>
+                <Route path='/create' element= {
+                    <AddBlogForm
+                        handleAddBlog={handleAddBlog}
+                        //user={user}
+                    />
+                } />
+
+
+
+                {/* <div>
+                    <h2>blogs</h2>
+                    <p>{user.name} logged in
+                        <button onClick={handleLogout}>logout</button></p>
+                                       <Togglable buttonLabel="create new blog" closingButtonLabel="cancel">
+                        <AddBlogForm
+                            handleAddBlog={handleAddBlog}
+                            //user={user}
+                        />
+                    </Togglable>
+                    {[...blogs]
+                        .sort((a, b) => b.likes - a.likes)
+                        .map(blog =>
+                            <Blog key={blog.id} blog={blog}  handleLike={handleLike} handleDelete={handleDelete} user={user} />
+                        )}
+                </div> */}
+            </Routes>
         </div>
     )
 }
