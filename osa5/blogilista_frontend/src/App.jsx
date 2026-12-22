@@ -10,6 +10,7 @@ import Notification from './components/Notification'
 import {
     Routes, Route, Link, useNavigate, useMatch
 } from 'react-router-dom'
+import { Container, AppBar, Toolbar, Button, Typography } from '@mui/material'
 
 const App = () => {
     const [blogs, setBlogs] = useState([])
@@ -51,7 +52,7 @@ const App = () => {
             setUsername('')
             setPassword('')
         } catch {
-            setErrorMessage('wrong credentials')
+            setErrorMessage({ text: 'wrong credentials', type : 'error' })
             setTimeout(() => {
                 setErrorMessage(null)
             }, 5000)
@@ -68,7 +69,7 @@ const App = () => {
         event.preventDefault()
         const addedBlog = await blogService.create(blogToAdd)
         setBlogs(blogs.concat(addedBlog))
-        setErrorMessage(`a new blog ${addedBlog.title} by ${addedBlog.author} added`)
+        setErrorMessage({ text: `a new blog ${addedBlog.title} by ${addedBlog.author} added`, type : 'success' })
         setTimeout(() => {
             setErrorMessage(null)
         }, 5000)
@@ -111,6 +112,8 @@ const App = () => {
         padding: 5
     }
 
+    const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
+
     const blog = match
         ? blogs.find(blog => blog.id === match.params.id)
         : null
@@ -128,12 +131,18 @@ const App = () => {
     } */
 
     return (
-        <div>
-            <div>
-                <Link style={padding} to="/">blogs</Link>
-                {user !== null ? <Link style={padding} to="/create">new blog</Link> : null }
-                {user === null ? <Link style={padding} to="/login">login</Link> : <button onClick={handleLogout}>logout</button> }
-            </div>
+        <Container>
+            <AppBar position="static">
+                <Toolbar>
+                    <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Blog app
+                    </Typography>
+                    <Button color="inherit" sx={style} component={Link} to="/">blogs</Button>
+                    {user !== null ? <Button color="inherit" sx={style} component={Link} to="/create">new blog</Button> : null }
+                    {user === null ?  <Button color="inherit" sx={style} component={Link} to="/login">login</Button>
+                        : <Button color="inherit" sx={style} onClick={handleLogout}>logout</Button> }
+                </Toolbar>
+            </AppBar>
 
 
             <Notification message={errorMessage} />
@@ -184,7 +193,7 @@ const App = () => {
                         )}
                 </div> */}
             </Routes>
-        </div>
+        </Container>
     )
 }
 

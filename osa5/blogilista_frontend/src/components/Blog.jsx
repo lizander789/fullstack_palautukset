@@ -1,5 +1,6 @@
 //import Togglable from './Togglable'
 //import BlogService from '../services/blogs'
+import { Card, Button, CardContent, Link } from '@mui/material'
 
 /* const blogStyle = {
     paddingTop: 10,
@@ -15,21 +16,26 @@ const Blog = (props) => {
     }
 
     return (
-        <div /* style={blogStyle} */ className='blog'>
-            <h2>{props.blog.title} {props.blog.author}</h2>
-            {/* <Togglable buttonLabel="view" closingButtonLabel="hide"> */}
-            <p>{props.blog.url}</p>
-            <p className="likes">{props.blog.likes} {props.user !== null &&(<button onClick={() => props.handleLike(props.blog)}>like</button>)}</p>
-            <p>{props.blog.user.name}</p>
-            {props.user !== null && props.blog.user.username === props.user.username && (
-                <p>
-                    <button onClick={() => props.handleDelete(props.blog)}>
+        <Card sx={{ margin: '1em' }} className='blog'>
+            <CardContent>
+                <h2>{props.blog.title}</h2>
+                <h3>by {props.blog.author}</h3>
+                {/* <Togglable buttonLabel="view" closingButtonLabel="hide"> */}
+                <Link href={props.blog.url} underline="always">{props.blog.url}</Link>
+                <p>Added by {props.blog.user.name}</p>
+                <p className="likes">{props.blog.likes + ' likes'}
+                    {props.user !== null &&(<Button sx={{ margin: '1em' }} variant="outlined" onClick={() => props.handleLike(props.blog)}>like</Button>)}
+                    {props.user !== null && props.blog.user.username === props.user.username && (
+
+                        <Button color='error' sx={{ margin: '1em' }} variant="outlined" onClick={() => props.handleDelete(props.blog)}>
             remove
-                    </button>
+                        </Button>
+
+                    )}
                 </p>
-            )}
-            {/* </Togglable> */}
-        </div>
+                {/* </Togglable> */}
+            </CardContent>
+        </Card>
     )}
 
 export default Blog

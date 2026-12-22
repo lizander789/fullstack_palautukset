@@ -1,3 +1,5 @@
+import { TextField, Button } from '@mui/material'
+
 const LoginForm = (props) => {
 
     return (
@@ -5,26 +7,21 @@ const LoginForm = (props) => {
             <h2>Log in to application</h2>
             <form onSubmit={props.handleLogin}>
                 <div>
-                    <label>
-                        username
-                        <input
-                            type="text"
-                            value={props.username}
-                            onChange={({ target }) => props.setUsername(target.value)}
-                        />
-                    </label>
+                    <TextField
+                        label = 'username'
+                        value={props.username}
+                        onChange={({ target }) => props.setUsername(target.value)}
+                    />
                 </div>
                 <div>
-                    <label>
-                        password
-                        <input
-                            type="password"
-                            value={props.password}
-                            onChange={({ target }) => props.setPassword(target.value)}
-                        />
-                    </label>
+                    <TextField
+                        label ='password'
+                        type="password"
+                        value={props.password}
+                        onChange={({ target }) => props.setPassword(target.value)}
+                    />
                 </div>
-                <button type="submit">login</button>
+                <Button type="submit" variant="contained" style={{ marginTop: 10 }}>login</Button>
             </form>
         </div>
     )
